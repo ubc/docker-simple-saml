@@ -227,3 +227,21 @@ foreach ( array( 'http://localhost:6130', 'https://localhost:6143' ) as $hatcher
 		'validate.authnrequest'    => false,
 	);
 }
+
+// UBC Live Poll — passport-ubcshib inside Next.js; only session hosts sign in.
+// No SingleLogoutService: the app ends its own session, then sends the browser to the IdP's logout page.
+$metadata['https://ubc-live-poll'] = array(
+	'AssertionConsumerService' => array(
+		array(
+			'index'    => 0,
+			'Binding'  => 'urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST',
+			'Location' => 'http://localhost:3000/api/auth/callback',
+		),
+	),
+	'NameIDFormat'             => 'urn:oasis:names:tc:SAML:2.0:nameid-format:transient',
+	'simplesaml.attributes'    => true,
+	'attributes'               => array( 'ubcEduCwlPuid', 'mail' ), // exactly what the app requests; no defaults
+	'saml20.sign.assertion'    => true,
+	'saml20.sign.response'     => true,
+	'validate.authnrequest'    => false,
+);
