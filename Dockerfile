@@ -5,6 +5,10 @@ FROM php:8.3-apache
 # Install dependencies.
 # bcmath: SimpleSAMLphp 2.5 pulls in simplesamlphp/xml-common, which requires
 # ext-bcmath; without it `composer create-project` below fails outright.
+# The purge drops the compiler and header packages once the extensions are built
+# ($PHPIZE_DEPS is the PHP image's own list of them; libc6-dev is named because
+# the list has only its virtual name, libc-dev, which purge skips). Nothing uses
+# them when the IdP runs, and they carried most of the image's CVE findings.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libxml2-dev \
     libssl-dev \
@@ -16,6 +20,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install xml \
     && docker-php-ext-install mysqli pdo pdo_mysql pdo_sqlite bcmath \
     && a2enmod ssl rewrite \
+    && apt-get purge -y --auto-remove $PHPIZE_DEPS libc6-dev \
+        libxml2-dev libssl-dev libsqlite3-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Composer from its official image (no `curl | php` installer).
